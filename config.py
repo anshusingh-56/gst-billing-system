@@ -1,0 +1,4 @@
+COMPANY_NAME = "Anshu Electronics"
+COMPANY_GSTIN = "27ABCDE1234F1Z5"
+GST_SLABS = (0, 5, 12, 18, 28)
+DB_NAME = "billing.db"
