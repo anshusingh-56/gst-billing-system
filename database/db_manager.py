@@ -73,3 +73,75 @@ def create_tables():
         FOREIGN KEY (product_id) REFERENCES products(id)
         );
         ''')
+
+# ==================== PRODUCTS ====================
+
+def add_product(p):
+    with get_connection() as conn:
+        conn.execute(
+            'INSERT INTO products (name, hsn_code, price, gst_rate, stock) '
+            'VALUES (?, ?, ?, ?, ?)',
+            (p.name, p.hsn_code, p.price, p.gst_rate, p.stock)
+        )
+
+def get_all_products():
+    with get_connection() as conn:
+        return conn.execute('SELECT * FROM products').fetchall()
+
+def get_product(product_id):
+    with get_connection() as conn:
+        return conn.execute(
+            'SELECT * FROM products WHERE id = ?',(product_id,)).fetchone()
+
+def update_product(product_id,price,stock):
+    with get_connection() as conn:
+        conn.execute(
+        'UPDATE products SET price = ?, stock = ? WHERE id  = ?',(price, stock, product_id)
+        )
+
+def delete_product(product_id):
+    with get_connection() as conn:
+        conn.execute(
+            'DELETE FROM products WHERE id = ?',(product_id,)
+        )
+
+def get_low_stock_products(limit):
+    with get_connection() as conn:
+        return conn.execute(
+            'SELECT * FROM products WHERE stock <= ?',
+            (limit,)
+        ).fetchall()
+
+# ==================== CUSTOMERS ====================
+
+def add_customer(c):
+    with get_connection() as conn:
+        conn.execute(
+            'INSERT INTO customers (name, phone, email, gstin, state) '
+            'VALUES (?, ?, ?, ?, ?)',
+            (c.name, c.phone, c.email, c.gstin, c.state)
+        )
+
+
+def find_customer_by_phone(phone):
+    with get_connection() as conn:
+        return conn.execute(
+            'SELECT * FROM customers WHERE phone = ?',
+            (phone,)
+        ).fetchone()
+
+
+def get_all_customers():
+    with get_connection() as conn:
+        return conn.execute('SELECT * FROM customers').fetchall()
+
+
+# ==================== INVOICES ====================
+
+def get_all_invoices():
+    with get_connection() as conn:
+        return conn.execute(
+            'SELECT i.invoice_no, c.name, i.date, i.total '
+            'FROM invoices i JOIN customers c ON i.customer_id = c.id '
+            'ORDER BY i.id DESC'
+        ).fetchall()
