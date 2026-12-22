@@ -145,3 +145,29 @@ def get_all_invoices():
             'FROM invoices i JOIN customers c ON i.customer_id = c.id '
             'ORDER BY i.id DESC'
         ).fetchall()
+
+
+def get_invoice_count():
+    with get_connection() as conn:
+        return conn.execute('SELECT COUNT(*) FROM invoices').fetchone()[0]
+
+
+def save_invoice(inv, customer_id):
+    with get_connection() as conn:
+        cursor = conn.execute(
+            'INSERT INTO invoices (invoice_no, customer_id, date, subtotal, cgst, sgst, igst, total) '
+            'VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            (inv.invoice_no, customer_id, inv.date, inv.subtotal, inv.cgst, inv.sgst, inv.igst, inv.total)
+        )
+        invoice_id = cursor.lastrowid
+
+        for item in inv.items:
+            conn.execute(
+                'INSERT INTO invoice_items (invoice_id, product_id, qty, price, gst_amount) '
+                'VALUES (?, ?, ?, ?, ?)',
+                (invoice_id, item['product_id'], item['qty'], item['price'], item['gst_amount'])
+            )
+            conn.execute(
+                'UPDATE products SET stock = stock - ? WHERE id = ?',
+                (item['qty'], item['product_id'])
+            )

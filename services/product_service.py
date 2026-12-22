@@ -13,7 +13,7 @@ def show_products(rows):
 
 
 def add_product_flow():
-    name = input('Product name: ').strip()
+    name = input('Product name: ')
     hsn = input('HSN code: ').strip()
     price = float(input('Price: '))
     gst_rate = int(input(f'GST rate {GST_SLABS}: '))
